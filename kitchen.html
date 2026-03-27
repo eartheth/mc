@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>McDonald's — Kitchen Display</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --y: #FFC72C;
+      --yd: #e6a800;
+      --r: #DA291C;
+      --bg: #0a0a0c;
+      --bg2: #111115;
+      --bg3: #18181e;
+      --bg4: #202028;
+      --border: rgba(255, 255, 255, 0.07);
+      --border2: rgba(255, 255, 255, 0.13);
+      --text: #f0f0f0;
+      --muted: #666;
+      --muted2: #999;
+      --green: #22c55e;
+      --orange: #f97316;
+      --red: #ff6b5b;
+      --rad: 12px;
+      --radlg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden
+    }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh
+    }
+
+    /* TOPBAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      height: 54px;
+      flex-shrink: 0
+    }
+
+    .t-left {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      background: var(--bg4);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      color: var(--muted2);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all .15s
+    }
+
+    .back-btn:hover {
+      color: var(--text)
+    }
+
+    .dv {
+      width: 1px;
+      height: 26px;
+      background: var(--border2)
+    }
+
+    .logo-m {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--y);
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: rgba(255, 199, 44, .1);
+      border: 1px solid rgba(255, 199, 44, .22)
+    }
+
+    .page-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: .5px;
+      line-height: 1
+    }
+
+    .page-sub {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--muted2);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: 1px
+    }
+
+    .role-pill {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      background: rgba(218, 41, 28, .12);
+      color: #ff6b5b;
+      border: 1px solid rgba(218, 41, 28, .28)
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px
+    }
+
+    .stat {
+      background: var(--bg4);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 5px 12px;
+      text-align: center
+    }
+
+    .stat-v {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1
+    }
+
+    .stat-l {
+      font-size: 8px;
+      color: var(--muted2);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-top: 1px
+    }
+
+    .stat.pend .stat-v {
+      color: var(--y)
+    }
+
+    .stat.urg .stat-v {
+      color: var(--red)
+    }
+
+    .stat.done .stat-v {
+      color: var(--green)
+    }
+
+    .t-right {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .clock-b {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--y);
+      letter-spacing: 2px
+    }
+
+    .sync-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted2);
+      background: var(--bg4);
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      padding: 4px 10px
+    }
+
+    .sync-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .3
+      }
+    }
+
+    .clr-btn {
+      padding: 5px 12px;
+      background: rgba(218, 41, 28, .1);
+      border: 1px solid rgba(218, 41, 28, .28);
+      border-radius: 7px;
+      color: var(--red);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Barlow', sans-serif;
+      transition: all .12s
+    }
+
+    .clr-btn:hover {
+      background: rgba(218, 41, 28, .2)
+    }
+
+    /* FILTERS */
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0
+    }
+
+    .fl {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted)
+    }
+
+    .fb {
+      padding: 4px 11px;
+      border-radius: 18px;
+      border: 1px solid var(--border2);
+      background: var(--bg3);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .12s
+    }
+
+    .fb:hover {
+      color: var(--text)
+    }
+
+    .fb.active {
+      background: var(--r);
+      color: #fff;
+      border-color: var(--r)
+    }
+
+    .fsep {
+      flex: 1
+    }
+
+    .vt {
+      display: flex;
+      background: var(--bg4);
+      border: 1px solid var(--border2);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px
+    }
+
+    .vtb {
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all .12s
+    }
+
+    .vtb.active {
+      background: var(--bg2);
+      color: var(--text)
+    }
+
+    .snd-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border2);
+      background: var(--bg4);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .12s
+    }
+
+    .snd-btn.on {
+      border-color: rgba(255, 199, 44, .3);
+      color: var(--y)
+    }
+
+    /* GRID */
+    .grid-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      background: var(--bg)
+    }
+
+    .grid-wrap::-webkit-scrollbar {
+      width: 5px
+    }
+
+    .grid-wrap::-webkit-scrollbar-thumb {
+      background: var(--bg4);
+      border-radius: 3px
+    }
+
+    .kg {
+      display: grid;
+      gap: 10px;
+      align-content: start
+    }
+
+    .g4 {
+      grid-template-columns: repeat(4, 1fr)
+    }
+
+    .g3 {
+      grid-template-columns: repeat(3, 1fr)
+    }
+
+    .g2 {
+      grid-template-columns: repeat(2, 1fr)
+    }
+
+    /* TICKET */
+    .tick {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: var(--radlg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: tin .22s ease
+    }
+
+    @keyframes tin {
+      from {
+        transform: scale(.96);
+        opacity: 0
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+
+    .tick.fresh {
+      border-color: rgba(34, 197, 94, .3)
+    }
+
+    .tick.warn {
+      border-color: rgba(249, 115, 22, .4);
+      background: #16120a
+    }
+
+    .tick.urgent {
+      border-color: rgba(218, 41, 28, .5);
+      background: #180d0d
+    }
+
+    .tick.done {
+      opacity: .35
+    }
+
+    .th {
+      padding: 9px 13px 7px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px
+    }
+
+    .th-l {
+      display: flex;
+      flex-direction: column;
+      gap: 2px
+    }
+
+    .t-num {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--y);
+      line-height: 1
+    }
+
+    .t-type {
+      font-size: 8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-top: 1px
+    }
+
+    .tt-di {
+      background: rgba(59, 130, 246, .2);
+      color: #60a5fa
+    }
+
+    .tt-ta {
+      background: rgba(249, 115, 22, .2);
+      color: #fb923c
+    }
+
+    .tt-dt {
+      background: rgba(34, 197, 94, .2);
+      color: #4ade80
+    }
+
+    .tt-dl {
+      background: rgba(168, 85, 247, .2);
+      color: #c084fc
+    }
+
+    .th-r {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px
+    }
+
+    .t-timer {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      line-height: 1
+    }
+
+    .tok {
+      color: var(--green)
+    }
+
+    .twarn {
+      color: var(--orange)
+    }
+
+    .tlate {
+      color: var(--red)
+    }
+
+    .t-sub {
+      font-size: 9px;
+      color: var(--muted);
+      text-align: right
+    }
+
+    .tbody {
+      flex: 1;
+      padding: 8px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px
+    }
+
+    .ti {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 4px 0;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .ti:last-child {
+      border-bottom: none
+    }
+
+    .ti-qty {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--y);
+      min-width: 18px;
+      flex-shrink: 0
+    }
+
+    .ti-r {
+      flex: 1
+    }
+
+    .ti-name {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3
+    }
+
+    .ti-mods {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      margin-top: 3px
+    }
+
+    .ktag {
+      font-size: 8px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--bg4);
+      border: 1px solid var(--border2);
+      color: var(--muted2)
+    }
+
+    .ktag-r {
+      border-color: rgba(218, 41, 28, .3);
+      color: #ff6b5b;
+      background: rgba(218, 41, 28, .08)
+    }
+
+    .ktag-y {
+      border-color: rgba(255, 199, 44, .3);
+      color: var(--y);
+      background: rgba(255, 199, 44, .06)
+    }
+
+    .ti-note {
+      margin-top: 3px;
+      font-size: 9px;
+      color: var(--orange);
+      background: rgba(249, 115, 22, .08);
+      border: 1px solid rgba(249, 115, 22, .2);
+      border-radius: 3px;
+      padding: 2px 5px
+    }
+
+    .tfoot {
+      padding: 7px 13px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0
+    }
+
+    .bump {
+      flex: 1;
+      padding: 9px;
+      background: var(--green);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .bump:hover {
+      filter: brightness(1.15)
+    }
+
+    .rcl {
+      padding: 9px 11px;
+      background: var(--bg4);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      color: var(--muted2);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .12s;
+      font-family: 'Barlow', sans-serif
+    }
+
+    .rcl:hover {
+      color: var(--text)
+    }
+
+    /* EMPTY */
+    .empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      gap: 10px;
+      opacity: .3;
+      grid-column: 1/-1
+    }
+
+    .empty .ei {
+      font-size: 56px
+    }
+
+    .empty h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--muted)
+    }
+
+    .empty p {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center
+    }
+
+    /* BANNER */
+    .banner {
+      position: fixed;
+      top: 64px;
+      right: 18px;
+      background: rgba(34, 197, 94, .1);
+      border: 1px solid rgba(34, 197, 94, .3);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green);
+      z-index: 50;
+      transform: translateX(120%);
+      transition: transform .3s ease;
+      pointer-events: none
+    }
+
+    .banner.show {
+      transform: translateX(0)
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="topbar">
+    <div class="t-left">
+      <a href="backend.html" class="back-btn">← Home</a>
+      <div class="dv"></div>
+      <div class="logo-m">M</div>
+      <div>
+        <div class="page-title">Kitchen Display</div>
+        <div class="page-sub">Station K1</div>
+      </div>
+      <div class="role-pill">Kitchen K1</div>
+      <div class="dv"></div>
+      <div class="stats">
+        <div class="stat pend">
+          <div class="stat-v" id="sPend">0</div>
+          <div class="stat-l">Pending</div>
+        </div>
+        <div class="stat urg">
+          <div class="stat-v" id="sUrg">0</div>
+          <div class="stat-l">Urgent</div>
+        </div>
+        <div class="stat done">
+          <div class="stat-v" id="sDone">0</div>
+          <div class="stat-l">Done Today</div>
+        </div>
+      </div>
+    </div>
+    <div class="t-right">
+      <div class="sync-chip">
+        <div class="sync-dot"></div>Live sync
+      </div>
+      <div class="clock-b" id="clock">00:00:00</div>
+      <button class="clr-btn" onclick="clearDone()">Clear Done</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <span class="fl">Filter:</span>
+    <button class="fb active" onclick="setF('all',this)">All</button>
+    <button class="fb" onclick="setF('Dine In',this)">Dine In</button>
+    <button class="fb" onclick="setF('Takeaway',this)">Takeaway</button>
+    <button class="fb" onclick="setF('Drive Thru',this)">Drive Thru</button>
+    <button class="fb" onclick="setF('Delivery',this)">Delivery</button>
+    <div class="fsep"></div>
+    <button class="snd-btn on" id="sndBtn" onclick="toggleSound()">🔔 Sound</button>
+    <div class="vt">
+      <div class="vtb" onclick="setG(4,this)">4</div>
+      <div class="vtb active" onclick="setG(3,this)">3</div>
+      <div class="vtb" onclick="setG(2,this)">2</div>
+    </div>
+  </div>
+
+  <div class="grid-wrap">
+    <div class="kg g3" id="kg"></div>
+  </div>
+
+  <div class="banner" id="banner"></div>
+
+  <script>
+    const LS_T = 'mcd_system_v2_tickets';
+    let filter = 'all', gridCols = 3, soundOn = true, doneCount = 0, lastCount = 0;
+
+    function getT() { try { return JSON.parse(localStorage.getItem(LS_T) || '[]') } catch (e) { return [] } }
+    function saveT(a) { localStorage.setItem(LS_T, JSON.stringify(a)) }
+
+    function render() {
+      const all = getT();
+      const filtered = filter === 'all' ? all : all.filter(t => t.type === filter);
+      const pend = all.filter(t => !t.done);
+      const urg = pend.filter(t => (Date.now() - t.time) > 300000);
+      document.getElementById('sPend').textContent = pend.length;
+      document.getElementById('sUrg').textContent = urg.length;
+      document.getElementById('sDone').textContent = doneCount;
+
+      const grid = document.getElementById('kg');
+      grid.className = `kg g${gridCols}`;
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="empty"><div class="ei">🍳</div><h2>ALL CLEAR</h2><p>No orders in queue.<br>Waiting for new orders from POS…</p></div>';
+        return;
+      }
+      const sorted = [...filtered].sort((a, b) => a.done === b.done ? a.time - b.time : a.done ? 1 : -1);
+      grid.innerHTML = '';
+      sorted.forEach(ticket => {
+        const age = Date.now() - ticket.time, secs = Math.floor(age / 1000), mins = Math.floor(secs / 60);
+        const ts = `${mins}:${String(secs % 60).padStart(2, '0')}`;
+        const tc = mins < 3 ? 'tok' : mins < 6 ? 'twarn' : 'tlate';
+        const cls = ticket.done ? 'done' : mins >= 6 ? 'urgent' : mins >= 3 ? 'warn' : 'fresh';
+        const tyc = { 'Dine In': 'tt-di', 'Takeaway': 'tt-ta', 'Drive Thru': 'tt-dt', 'Delivery': 'tt-dl' }[ticket.type] || 'tt-di';
+        const itemsHTML = ticket.items.map(item => {
+          const tags = [];
+          if (item.mods) {
+            Object.entries(item.mods).forEach(([k, v]) => {
+              if (k === 'Remove' && Array.isArray(v)) v.forEach(x => tags.push(`<span class="ktag ktag-r">No ${x.replace('No ', '')}</span>`));
+              else if (v && v.label) tags.push(`<span class="ktag ktag-y">${v.label}</span>`);
+            });
+          }
+          return `<div class="ti"><div class="ti-qty">${item.qty}×</div><div class="ti-r"><div class="ti-name">${item.name}</div>${tags.length ? `<div class="ti-mods">${tags.join('')}</div>` : ''}${item.note ? `<div class="ti-note">📝 ${item.note}</div>` : ''}</div></div>`;
+        }).join('');
+        const card = document.createElement('div');
+        card.className = `tick ${cls}`; card.id = `tick_${ticket.id}`;
+        card.innerHTML = `<div class="th"><div class="th-l"><div class="t-num">#${String(ticket.id).padStart(3, '0')}</div><span class="t-type ${tyc}">${ticket.type}</span>${ticket.custName ? `<div style="font-size:9px;color:var(--muted2);margin-top:1px">👤 ${ticket.custName}${ticket.table ? ' T' + ticket.table : ''}</div>` : ''}</div><div class="th-r"><div class="t-timer ${tc}" id="tmr_${ticket.id}">${ticket.done ? 'DONE' : ts}</div><div class="t-sub">${new Date(ticket.time).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</div><div class="t-sub">฿${ticket.total.toFixed(0)}</div></div></div><div class="tbody">${itemsHTML}</div><div class="tfoot">${ticket.done ? `<button class="rcl" onclick="recall(${ticket.id})" style="flex:1">↩ Recall Order</button>` : `<button class="bump" onclick="bump(${ticket.id})">✓ BUMP — READY</button><button class="rcl" onclick="detail(${ticket.id})">⋯</button>`}</div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function bump(id) {
+      const t = getT(); const o = t.find(x => x.id === id); if (!o) return;
+      o.done = true; o.doneTime = Date.now(); saveT(t); doneCount++;
+      showBanner(`#${String(id).padStart(3, '0')} completed ✓`); render();
+    }
+    function recall(id) {
+      const t = getT(); const o = t.find(x => x.id === id); if (!o) return;
+      o.done = false; delete o.doneTime; saveT(t); doneCount = Math.max(0, doneCount - 1); render(); showBanner(`#${String(id).padStart(3, '0')} recalled`);
+    }
+    function clearDone() {
+      saveT(getT().filter(t => !t.done)); render(); showBanner('Completed orders cleared');
+    }
+    function detail(id) { const t = getT().find(x => x.id === id); if (t) showBanner(`#${String(id).padStart(3, '0')} · ${t.items.length} items · ฿${t.total.toFixed(0)}`); }
+
+    function setF(f, btn) { filter = f; document.querySelectorAll('.fb').forEach(b => b.classList.remove('active')); btn.classList.add('active'); render(); }
+    function setG(n, btn) { gridCols = n; document.querySelectorAll('.vtb').forEach(b => b.classList.remove('active')); btn.classList.add('active'); document.getElementById('kg').className = `kg g${n}`; }
+    function toggleSound() { soundOn = !soundOn; const b = document.getElementById('sndBtn'); b.textContent = soundOn ? '🔔 Sound' : '🔕 Sound'; b.classList.toggle('on', soundOn); }
+
+    function checkNew() {
+      const c = getT().length;
+      if (c > lastCount && lastCount > 0) {
+        const diff = c - lastCount;
+        showBanner(`${diff} new order${diff > 1 ? 's' : ''} received!`);
+        if (soundOn) { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(); const g = ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.frequency.setValueAtTime(880, ctx.currentTime); o.frequency.setValueAtTime(1100, ctx.currentTime + .1); g.gain.setValueAtTime(.3, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .4); o.start(); o.stop(ctx.currentTime + .4); } catch (e) { } }
+      }
+      lastCount = c;
+    }
+
+    function tickTimers() {
+      const all = getT();
+      all.forEach(t => {
+        if (t.done) return;
+        const el = document.getElementById(`tmr_${t.id}`); if (!el) return;
+        const age = Date.now() - t.time, secs = Math.floor(age / 1000), mins = Math.floor(secs / 60);
+        el.textContent = `${mins}:${String(secs % 60).padStart(2, '0')}`;
+        el.className = `t-timer ${mins < 3 ? 'tok' : mins < 6 ? 'twarn' : 'tlate'}`;
+        const card = document.getElementById(`tick_${t.id}`);
+        if (card && !card.classList.contains('done')) { card.classList.toggle('urgent', mins >= 6); card.classList.toggle('warn', mins >= 3 && mins < 6); card.classList.toggle('fresh', mins < 3); }
+      });
+    }
+
+    function showBanner(msg) {
+      const b = document.getElementById('banner'); b.textContent = msg; b.classList.add('show');
+      clearTimeout(showBanner._t); showBanner._t = setTimeout(() => b.classList.remove('show'), 2800);
+    }
+    function updateClock() { document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-GB'); }
+
+    window.addEventListener('storage', e => { if (e.key === LS_T) { checkNew(); render(); } });
+    setInterval(() => { checkNew(); render(); }, 1500);
+    setInterval(tickTimers, 1000);
+    setInterval(updateClock, 1000);
+    lastCount = getT().length;
+    render(); updateClock();
+  </script>
+</body>
+
+</html>

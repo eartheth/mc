@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>McDonald's POS — NextGen</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Barlow:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --y: #FFC72C;
+            --r: #DA291C;
+            --r2: #B01D13;
+            --bg: #0F0F0F;
+            --bg2: #181818;
+            --bg3: #222;
+            --bg4: #2A2A2A;
+            --border: #333;
+            --border2: #444;
+            --text: #F5F5F5;
+            --muted: #888;
+            --muted2: #666;
+            --green: #22C55E;
+            --blue: #3B82F6;
+            --orange: #F97316;
+            --font: 'Barlow Condensed', sans-serif;
+            --body: 'Barlow', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--body);
+            font-size: 14px;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column
+        }
+
+        /* TOPBAR */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            padding: 0 20px;
+            height: 52px;
+            flex-shrink: 0
+        }
+
+        .logo {
+            font-family: var(--font);
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--y);
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .logo span {
+            color: var(--text)
+        }
+
+        .topbar-center {
+            display: flex;
+            align-items: center;
+            gap: 20px
+        }
+
+        .clock {
+            font-family: var(--font);
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--y);
+            letter-spacing: 2px
+        }
+
+        .shift-info {
+            font-size: 12px;
+            color: var(--muted);
+            text-align: center
+        }
+
+        .cashier-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 12px
+        }
+
+        .cashier-badge .name {
+            font-weight: 600;
+            font-size: 13px
+        }
+
+        .cashier-badge .role {
+            font-size: 11px;
+            color: var(--muted)
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green)
+        }
+
+        /* MAIN LAYOUT */
+        .main {
+            display: flex;
+            flex: 1;
+            overflow: hidden
+        }
+
+        /* LEFT SIDEBAR */
+        .sidebar {
+            width: 72px;
+            background: var(--bg2);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 0;
+            gap: 6px;
+            flex-shrink: 0
+        }
+
+        .side-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            gap: 3px;
+            transition: all .15s;
+            position: relative
+        }
+
+        .side-btn:hover {
+            border-color: var(--y);
+            background: var(--bg4)
+        }
+
+        .side-btn.active {
+            border-color: var(--y);
+            background: rgba(255, 199, 44, 0.12)
+        }
+
+        .side-btn svg {
+            width: 20px;
+            height: 20px;
+            opacity: .7
+        }
+
+        .side-btn.active svg {
+            opacity: 1
+        }
+
+        .side-btn span {
+            font-size: 9px;
+            color: var(--muted);
+            text-align: center;
+            line-height: 1.2;
+            font-family: var(--font);
+            font-weight: 600;
+            letter-spacing: .5px;
+            text-transform: uppercase
+        }
+
+        .side-btn.active span {
+            color: var(--y)
+        }
+
+        .side-divider {
+            width: 40px;
+            height: 1px;
+            background: var(--border);
+            margin: 4px 0
+        }
+
+        .held-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--r);
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            font-family: var(--font);
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        /* MENU AREA */
+        .menu-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg)
+        }
+
+        .cat-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 14px;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+            flex-shrink: 0
+        }
+
+        .cat-bar::-webkit-scrollbar {
+            height: 0
+        }
+
+        .cat-pill {
+            padding: 7px 16px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg3);
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all .15s;
+            color: var(--muted)
+        }
+
+        .cat-pill:hover {
+            border-color: var(--border2);
+            color: var(--text)
+        }
+
+        .cat-pill.active {
+            background: var(--y);
+            color: #000;
+            border-color: var(--y)
+        }
+
+        .search-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px 6px;
+            flex-shrink: 0
+        }
+
+        .search-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0 12px;
+            height: 38px
+        }
+
+        .search-wrap:focus-within {
+            border-color: var(--y)
+        }
+
+        .search-wrap input {
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text);
+            font-size: 14px;
+            font-family: var(--body);
+            flex: 1
+        }
+
+        .search-wrap input::placeholder {
+            color: var(--muted2)
+        }
+
+        .popular-tag {
+            font-size: 11px;
+            color: var(--muted);
+            font-family: var(--font);
+            font-weight: 600;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            white-space: nowrap
+        }
+
+        .popular-pills {
+            display: flex;
+            gap: 5px
+        }
+
+        .pop-pill {
+            font-size: 11px;
+            padding: 4px 9px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            cursor: pointer;
+            font-family: var(--font);
+            font-weight: 600;
+            letter-spacing: .3px;
+            transition: all .12s
+        }
+
+        .pop-pill:hover {
+            border-color: var(--y);
+            color: var(--y)
+        }
+
+        .items-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 14px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 10px;
+            align-content: start
+        }
+
+        .items-scroll::-webkit-scrollbar {
+            width: 4px
+        }
+
+        .items-scroll::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 2px
+        }
+
+        .item-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all .15s;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .item-card:hover {
+            border-color: var(--y);
+            transform: translateY(-2px)
+        }
+
+        .item-card:active {
+            transform: scale(.97)
+        }
+
+        .item-img {
+            font-size: 38px;
+            text-align: center;
+            line-height: 1;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .4))
+        }
+
+        .item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px
+        }
+
+        .item-name {
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: .3px;
+            line-height: 1.25;
+            color: var(--text)
+        }
+
+        .item-cal {
+            font-size: 10px;
+            color: var(--muted);
+            font-family: var(--font)
+        }
+
+        .item-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .item-price {
+            font-family: var(--font);
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--y)
+        }
+
+        .item-badge {
+            font-size: 9px;
+            font-family: var(--font);
+            font-weight: 700;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            border-radius: 3px
+        }
+
+        .badge-hot {
+            background: rgba(218, 41, 28, .25);
+            color: #ff6b5b
+        }
+
+        .badge-new {
+            background: rgba(59, 130, 246, .25);
+            color: #60a5fa
+        }
+
+        .badge-value {
+            background: rgba(34, 197, 94, .25);
+            color: #4ade80
+        }
+
+        .badge-promo {
+            background: rgba(249, 115, 22, .25);
+            color: #fb923c
+        }
+
+        .badge-pop {
+            background: rgba(255, 199, 44, .15);
+            color: var(--y)
+        }
+
+        .add-ring {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--y);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: #000;
+            opacity: 0;
+            transition: .15s
+        }
+
+        .item-card:hover .add-ring {
+            opacity: 1
+        }
+
+        /* MODIFIER MODAL */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .7);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(3px);
+            opacity: 0;
+            pointer-events: none;
+            transition: .2s
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: all
+        }
+
+        .mod-modal {
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: 14px;
+            width: 420px;
+            max-height: 80vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column
+        }
+
+        .mod-modal::-webkit-scrollbar {
+            width: 4px
+        }
+
+        .mod-modal::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 2px
+        }
+
+        .mod-header {
+            padding: 18px 20px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px
+        }
+
+        .mod-title {
+            font-family: var(--font);
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: .5px
+        }
+
+        .mod-price {
+            font-family: var(--font);
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--y)
+        }
+
+        .mod-close {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--bg3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            font-size: 18px;
+            flex-shrink: 0;
+            transition: .12s
+        }
+
+        .mod-close:hover {
+            background: var(--r);
+            border-color: var(--r);
+            color: #fff
+        }
+
+        .mod-section {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .mod-section-title {
+            font-family: var(--font);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px
+        }
+
+        .mod-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px
+        }
+
+        .mod-opt {
+            padding: 9px 12px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: var(--bg3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all .12s
+        }
+
+        .mod-opt:hover {
+            border-color: var(--border2)
+        }
+
+        .mod-opt.selected {
+            border-color: var(--y);
+            background: rgba(255, 199, 44, .1)
+        }
+
+        .mod-opt-name {
+            font-size: 13px;
+            font-weight: 500
+        }
+
+        .mod-opt-price {
+            font-size: 11px;
+            color: var(--muted);
+            font-family: var(--font)
+        }
+
+        .mod-opt.selected .mod-opt-name {
+            color: var(--y)
+        }
+
+        .mod-qty-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 14px 20px
+        }
+
+        .mod-qty-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--bg3);
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            transition: all .12s;
+            font-family: var(--font)
+        }
+
+        .mod-qty-btn:hover {
+            border-color: var(--y);
+            background: rgba(255, 199, 44, .1);
+            color: var(--y)
+        }
+
+        .mod-qty-num {
+            font-family: var(--font);
+            font-size: 28px;
+            font-weight: 800;
+            min-width: 40px;
+            text-align: center
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            background: var(--bg4);
+            border: 1px solid var(--border2);
+            border-radius: 8px;
+            color: var(--muted2);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all .15s
+        }
+
+        .back-btn:hover {
+            color: var(--text)
+        }
+
+        .mod-add-btn {
+            margin: 14px 20px;
+            padding: 14px;
+            border-radius: 9px;
+            background: var(--y);
+            color: #000;
+            font-family: var(--font);
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            width: calc(100% - 40px);
+            transition: all .15s
+        }
+
+        .mod-add-btn:hover {
+            background: #FFD454
+        }
+
+        .mod-add-btn:active {
+            transform: scale(.98)
+        }
+
+        .mod-notes-input {
+            width: 100%;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 9px 12px;
+            color: var(--text);
+            font-family: var(--body);
+            font-size: 13px;
+            resize: none;
+            outline: none;
+            height: 60px
+        }
+
+        .mod-notes-input:focus {
+            border-color: var(--border2)
+        }
+
+        /* ORDER PANEL */
+        .order-panel {
+            width: 320px;
+            background: var(--bg2);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0
+        }
+
+        .order-head {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px
+        }
+
+        .order-title {
+            font-family: var(--font);
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: .5px
+        }
+
+        .order-tag {
+            font-size: 11px;
+            font-family: var(--font);
+            font-weight: 700;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 4px
+        }
+
+        .tag-dine {
+            background: rgba(59, 130, 246, .2);
+            color: #60a5fa
+        }
+
+        .tag-take {
+            background: rgba(249, 115, 22, .2);
+            color: #fb923c
+        }
+
+        .tag-drive {
+            background: rgba(34, 197, 94, .2);
+            color: #4ade80
+        }
+
+        .order-num-badge {
+            font-size: 12px;
+            color: var(--muted);
+            font-family: var(--font);
+            font-weight: 600
+        }
+
+        .order-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px
+        }
+
+        .order-scroll::-webkit-scrollbar {
+            width: 3px
+        }
+
+        .order-scroll::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px
+        }
+
+        .empty-cart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            gap: 10px;
+            opacity: .4
+        }
+
+        .empty-cart svg {
+            width: 48px;
+            height: 48px
+        }
+
+        .empty-cart p {
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: .5px;
+            text-transform: uppercase
+        }
+
+        .order-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 9px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            transition: all .12s;
+            margin-bottom: 4px
+        }
+
+        .order-item:hover {
+            background: var(--bg3);
+            border-color: var(--border)
+        }
+
+        .order-item-emoji {
+            font-size: 20px;
+            flex-shrink: 0;
+            margin-top: 1px
+        }
+
+        .order-item-info {
+            flex: 1;
+            min-width: 0
+        }
+
+        .order-item-name {
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: .3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .order-item-mods {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 1px;
+            line-height: 1.4
+        }
+
+        .order-item-note {
+            font-size: 10px;
+            color: var(--orange);
+            font-style: italic;
+            margin-top: 2px
+        }
+
+        .order-item-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+            flex-shrink: 0
+        }
+
+        .order-item-price {
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--y)
+        }
+
+        .qty-row {
+            display: flex;
+            align-items: center;
+            gap: 5px
+        }
+
+        .q-btn {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--bg4);
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            transition: .1s;
+            line-height: 1
+        }
+
+        .q-btn:hover {
+            border-color: var(--y);
+            color: var(--y)
+        }
+
+        .q-btn.del:hover {
+            border-color: var(--r);
+            color: var(--r)
+        }
+
+        .q-num {
+            font-size: 12px;
+            font-weight: 600;
+            font-family: var(--font);
+            min-width: 18px;
+            text-align: center
+        }
+
+        /* DISCOUNT */
+        .discount-row {
+            padding: 8px 10px;
+            display: flex;
+            gap: 6px;
+            border-top: 1px solid var(--border)
+        }
+
+        .disc-input {
+            flex: 1;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0 10px;
+            height: 34px;
+            color: var(--text);
+            font-family: var(--body);
+            font-size: 13px;
+            outline: none;
+            transition: .12s
+        }
+
+        .disc-input:focus {
+            border-color: var(--y)
+        }
+
+        .disc-btn {
+            padding: 0 14px;
+            height: 34px;
+            border-radius: 6px;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            cursor: pointer;
+            transition: .12s;
+            white-space: nowrap
+        }
+
+        .disc-btn:hover {
+            border-color: var(--y);
+            color: var(--y)
+        }
+
+        .disc-applied {
+            padding: 0 10px 6px;
+            font-size: 11px;
+            color: var(--green);
+            font-family: var(--font);
+            font-weight: 600;
+            display: none
+        }
+
+        /* TOTALS */
+        .totals-block {
+            padding: 10px 12px;
+            border-top: 1px solid var(--border)
+        }
+
+        .tot-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 3px 0;
+            color: var(--muted)
+        }
+
+        .tot-row.big {
+            font-family: var(--font);
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text);
+            padding: 6px 0 4px
+        }
+
+        .tot-row.disc-row {
+            color: var(--green)
+        }
+
+        .tot-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 6px 0
+        }
+
+        /* PAY BUTTONS */
+        .pay-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+            padding: 10px 12px 6px
+        }
+
+        .pay-btn {
+            padding: 11px 6px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg3);
+            font-family: var(--font);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            color: var(--text);
+            transition: all .15s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px
+        }
+
+        .pay-btn:hover {
+            border-color: var(--border2);
+            background: var(--bg4)
+        }
+
+        .pay-full {
+            grid-column: span 3;
+            padding: 14px;
+            font-size: 16px;
+            background: var(--y);
+            color: #000;
+            border: none;
+            font-weight: 800;
+            transition: all .15s
+        }
+
+        .pay-full:hover {
+            background: #FFD454;
+            transform: translateY(-1px)
+        }
+
+        .pay-full:active {
+            transform: scale(.98)
+        }
+
+        .hold-btn {
+            background: rgba(59, 130, 246, .15);
+            border-color: rgba(59, 130, 246, .3);
+            color: #60a5fa
+        }
+
+        .hold-btn:hover {
+            background: rgba(59, 130, 246, .25) !important;
+            border-color: #3b82f6 !important
+        }
+
+        .void-btn {
+            grid-column: span 2;
+            background: rgba(218, 41, 28, .12);
+            border-color: rgba(218, 41, 28, .25);
+            color: #ff6b5b
+        }
+
+        .void-btn:hover {
+            background: rgba(218, 41, 28, .22) !important;
+            border-color: var(--r) !important
+        }
+
+        /* NUMPAD */
+        .numpad-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .75);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: .2s
+        }
+
+        .numpad-overlay.open {
+            opacity: 1;
+            pointer-events: all
+        }
+
+        .numpad-box {
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: 16px;
+            width: 340px;
+            padding: 20px
+        }
+
+        .numpad-title {
+            font-family: var(--font);
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: .5px;
+            text-align: center;
+            margin-bottom: 6px
+        }
+
+        .numpad-amount {
+            font-family: var(--font);
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--y);
+            text-align: center;
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+            min-height: 54px
+        }
+
+        .numpad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 10px
+        }
+
+        .np-btn {
+            height: 58px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg3);
+            font-family: var(--font);
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            cursor: pointer;
+            transition: all .12s
+        }
+
+        .np-btn:hover {
+            border-color: var(--border2);
+            background: var(--bg4)
+        }
+
+        .np-btn:active {
+            transform: scale(.95)
+        }
+
+        .np-btn.special {
+            font-size: 16px;
+            color: var(--muted)
+        }
+
+        .np-btn.del-btn {
+            background: rgba(218, 41, 28, .12);
+            border-color: rgba(218, 41, 28, .25);
+            color: #ff6b5b
+        }
+
+        .np-confirm {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            background: var(--y);
+            color: #000;
+            font-family: var(--font);
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: .15s
+        }
+
+        .np-confirm:hover {
+            background: #FFD454
+        }
+
+        .np-cancel {
+            width: 100%;
+            padding: 11px;
+            border-radius: 10px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: .12s
+        }
+
+        .np-cancel:hover {
+            border-color: var(--border2);
+            color: var(--text)
+        }
+
+        .change-display {
+            text-align: center;
+            font-family: var(--font);
+            font-size: 15px;
+            color: var(--green);
+            font-weight: 700;
+            min-height: 22px;
+            margin-top: 4px
+        }
+
+        .pay-method-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 16px
+        }
+
+        .pm-tab {
+            flex: 1;
+            padding: 9px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: var(--bg3);
+            font-family: var(--font);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+            cursor: pointer;
+            text-align: center;
+            transition: .12s
+        }
+
+        .pm-tab.active {
+            border-color: var(--y);
+            color: var(--y);
+            background: rgba(255, 199, 44, .08)
+        }
+
+        /* KDS */
+        .kds-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .85);
+            z-index: 150;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transition: .2s
+        }
+
+        .kds-overlay.open {
+            opacity: 1;
+            pointer-events: all
+        }
+
+        .kds-header {
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .kds-title {
+            font-family: var(--font);
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--y)
+        }
+
+        .kds-close {
+            padding: 8px 18px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: var(--bg3);
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .12s
+        }
+
+        .kds-close:hover {
+            border-color: var(--border2)
+        }
+
+        .kds-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-content: start
+        }
+
+        .kds-card {
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: 12px;
+            width: 220px;
+            overflow: hidden
+        }
+
+        .kds-card.urgent {
+            border-color: var(--r) !important;
+            animation: pulse-border 1.5s infinite
+        }
+
+        @keyframes pulse-border {
+
+            0%,
+            100% {
+                border-color: var(--r)
+            }
+
+            50% {
+                border-color: #ff6b5b
+            }
+        }
+
+        .kds-card-head {
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .kds-order-num {
+            font-family: var(--font);
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--y)
+        }
+
+        .kds-timer {
+            font-family: var(--font);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: var(--bg3)
+        }
+
+        .kds-timer.ok {
+            color: var(--green)
+        }
+
+        .kds-timer.warn {
+            color: var(--orange)
+        }
+
+        .kds-timer.late {
+            color: var(--r)
+        }
+
+        .kds-type {
+            font-size: 10px;
+            color: var(--muted);
+            font-family: var(--font);
+            font-weight: 600;
+            letter-spacing: .5px;
+            text-transform: uppercase
+        }
+
+        .kds-items {
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px
+        }
+
+        .kds-row {
+            font-size: 13px;
+            display: flex;
+            gap: 6px
+        }
+
+        .kds-row-qty {
+            font-family: var(--font);
+            font-weight: 800;
+            color: var(--y);
+            min-width: 18px
+        }
+
+        .kds-bump {
+            width: 100%;
+            padding: 10px;
+            background: var(--bg3);
+            border: none;
+            border-top: 1px solid var(--border);
+            color: var(--green);
+            font-family: var(--font);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            cursor: pointer;
+            transition: .12s
+        }
+
+        .kds-bump:hover {
+            background: rgba(34, 197, 94, .15)
+        }
+
+        /* RECEIPT */
+        .receipt-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .8);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: .2s
+        }
+
+        .receipt-overlay.open {
+            opacity: 1;
+            pointer-events: all
+        }
+
+        .receipt-box {
+            background: #fff;
+            color: #111;
+            border-radius: 4px;
+            width: 300px;
+            max-height: 85vh;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            padding: 20px 16px
+        }
+
+        .receipt-box::-webkit-scrollbar {
+            width: 3px
+        }
+
+        .receipt-logo {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 4px
+        }
+
+        .receipt-title {
+            text-align: center;
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: 2px;
+            text-transform: uppercase
+        }
+
+        .receipt-sub {
+            text-align: center;
+            font-size: 11px;
+            color: #555;
+            margin-bottom: 12px
+        }
+
+        .receipt-div {
+            border-top: 1px dashed #ccc;
+            margin: 8px 0
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 3px 0;
+            font-size: 12px
+        }
+
+        .receipt-row.big {
+            font-weight: 700;
+            font-size: 14px
+        }
+
+        .receipt-row.right {
+            justify-content: flex-end;
+            color: #777;
+            font-size: 11px
+        }
+
+        .receipt-footer {
+            text-align: center;
+            font-size: 11px;
+            color: #777;
+            margin-top: 12px
+        }
+
+        .receipt-close {
+            width: 100%;
+            margin-top: 12px;
+            padding: 10px;
+            background: #111;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 1px;
+            text-transform: uppercase
+        }
+
+        .receipt-close:hover {
+            background: #DA291C
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(30px);
+            background: var(--bg3);
+            color: var(--text);
+            border: 1px solid var(--border2);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: .5px;
+            opacity: 0;
+            transition: all .25s;
+            pointer-events: none;
+            z-index: 300;
+            white-space: nowrap
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1
+        }
+
+        .toast.success {
+            border-color: var(--green);
+            color: var(--green)
+        }
+
+        .toast.error {
+            border-color: var(--r);
+            color: #ff6b5b
+        }
+
+        .toast.warning {
+            border-color: var(--orange);
+            color: var(--orange)
+        }
+
+        @keyframes item-pop {
+            0% {
+                transform: scale(.92);
+                opacity: .6
+            }
+
+            60% {
+                transform: scale(1.03)
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1
+            }
+        }
+
+        .item-pop {
+            animation: item-pop .18s ease
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="topbar">
+        <div class="logo">
+            <a href="backend.html" class="back-btn">← Home</a>
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <path d="M4 22 C4 14 8 6 14 6 C20 6 24 14 24 22" stroke="#FFC72C" stroke-width="3"
+                    stroke-linecap="round" />
+                <path d="M4 22 L8 22 C8 14 10 10 14 10 C18 10 20 14 20 22 L24 22" stroke="#FFC72C" stroke-width="3"
+                    stroke-linecap="round" />
+            </svg>
+            McDONALD'S <span>POS</span>
+        </div>
+        <div class="topbar-center">
+            <div>
+                <div class="clock" id="clock">--:--:--</div>
+                <div class="shift-info" id="shiftInfo">Loading...</div>
+            </div>
+            <button class="disc-btn" onclick="openKDS()"
+                style="height:34px;display:flex;align-items:center;gap:6px;cursor:pointer">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                    <rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.3" />
+                    <path d="M5 7h6M5 9.5h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                </svg>
+                Kitchen Display
+                <span id="kdsCount"
+                    style="background:var(--r);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;font-family:var(--font);font-weight:700;min-width:18px;text-align:center">0</span>
+            </button>
+        </div>
+        <div class="cashier-badge">
+            <div class="status-dot"></div>
+            <div>
+                <div class="name">Alex K.</div>
+                <div class="role">Cashier · Register 2</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="sidebar">
+            <div class="side-btn active" id="typeBtn0" onclick="setOrderType(0)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3 21h18M5 21V9l7-6 7 6v12" />
+                    <rect x="9" y="14" width="6" height="7" />
+                </svg>
+                <span>Dine In</span>
+            </div>
+            <div class="side-btn" id="typeBtn1" onclick="setOrderType(1)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M6 2l1.5 4h9L18 2" />
+                    <rect x="4" y="6" width="16" height="14" rx="2" />
+                    <path d="M8 11h8M8 15h5" />
+                </svg>
+                <span>To Go</span>
+            </div>
+            <div class="side-btn" id="typeBtn2" onclick="setOrderType(2)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="7" cy="17" r="2" />
+                    <circle cx="17" cy="17" r="2" />
+                    <path d="M5 17H3v-4l3-5h9l3 4h2v5h-2" />
+                </svg>
+                <span>Drive</span>
+            </div>
+            <div class="side-divider"></div>
+            <div class="side-btn" onclick="holdOrder()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 8v4l3 3" />
+                    <circle cx="12" cy="12" r="9" />
+                </svg>
+                <span>Hold</span>
+                <div class="held-badge" id="heldBadge" style="display:none">0</div>
+            </div>
+            <div class="side-btn" onclick="recallOrder()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3 12a9 9 0 109-9H3m0 0l3-3m-3 3l3 3" />
+                </svg>
+                <span>Recall</span>
+            </div>
+            <div class="side-divider"></div>
+            <div class="side-btn" onclick="openReceipt()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="5" y="2" width="14" height="20" rx="2" />
+                    <path d="M9 7h6M9 11h6M9 15h4" />
+                </svg>
+                <span>Receipt</span>
+            </div>
+        </div>
+
+        <div class="menu-area">
+            <div class="cat-bar" id="catBar"></div>
+            <div class="search-row">
+                <div class="search-wrap">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                        <circle cx="7" cy="7" r="5" stroke="#888" stroke-width="1.5" />
+                        <line x1="11" y1="11" x2="15" y2="15" stroke="#888" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Search menu..." oninput="renderItems()">
+                </div>
+                <span class="popular-tag">Quick:</span>
+                <div class="popular-pills">
+                    <div class="pop-pill" onclick="quickAdd('Big Mac')">Big Mac</div>
+                    <div class="pop-pill" onclick="quickAdd('Fries Large')">Lg Fries</div>
+                    <div class="pop-pill" onclick="quickAdd('Coke Large')">Lg Coke</div>
+                    <div class="pop-pill" onclick="quickAdd('McFlurry')">McFlurry</div>
+                </div>
+            </div>
+            <div class="items-scroll" id="itemsGrid"></div>
+        </div>
+
+        <div class="order-panel">
+            <div class="order-head">
+                <div>
+                    <div style="display:flex;align-items:center;gap:8px">
+                        <div class="order-title">Order</div>
+                        <div class="order-num-badge" id="orderNumBadge">#001</div>
+                    </div>
+                    <span class="order-tag tag-dine" id="orderTypeTag">DINE IN</span>
+                </div>
+                <div style="text-align:right">
+                    <div style="font-size:11px;color:var(--muted);font-family:var(--font);font-weight:600"
+                        id="itemCountLabel">0 items</div>
+                </div>
+            </div>
+            <div class="order-scroll" id="orderList">
+                <div class="empty-cart">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="10" y="16" width="28" height="26" rx="3" />
+                        <path d="M18 16V13a6 6 0 0112 0v3" />
+                        <path d="M20 28h8M24 24v8" />
+                    </svg>
+                    <p>Empty — add items</p>
+                </div>
+            </div>
+            <div class="discount-row">
+                <input class="disc-input" id="discInput" placeholder="Promo code... (try MC10)">
+                <button class="disc-btn" onclick="applyDiscount()">Apply</button>
+            </div>
+            <div class="disc-applied" id="discApplied"></div>
+            <div class="totals-block">
+                <div class="tot-row"><span>Subtotal</span><span id="totSub">฿0.00</span></div>
+                <div class="tot-row disc-row" id="discRow" style="display:none"><span id="discLabel">Promo</span><span
+                        id="discAmt">-฿0.00</span></div>
+                <div class="tot-row"><span>VAT (7%)</span><span id="totVat">฿0.00</span></div>
+                <div class="tot-divider"></div>
+                <div class="tot-row big"><span>TOTAL</span><span id="totTotal" style="color:var(--y)">฿0.00</span></div>
+            </div>
+            <div class="pay-grid">
+                <button class="pay-btn pay-full" onclick="openNumpad('cash')">PAY NOW</button>
+                <button class="pay-btn" onclick="openNumpad('card')">
+                    <svg viewBox="0 0 18 14" fill="none" width="16" height="14">
+                        <rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.3" />
+                        <path d="M1 5h16" stroke="currentColor" stroke-width="1.3" />
+                        <rect x="3" y="8" width="4" height="2" rx=".5" fill="currentColor" />
+                    </svg>
+                    Card
+                </button>
+                <button class="pay-btn" onclick="openNumpad('qr')">
+                    <svg viewBox="0 0 18 18" fill="none" width="16" height="16">
+                        <rect x="1" y="1" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.3" />
+                        <rect x="3" y="3" width="3" height="3" fill="currentColor" />
+                        <rect x="10" y="1" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.3" />
+                        <rect x="12" y="3" width="3" height="3" fill="currentColor" />
+                        <rect x="1" y="10" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.3" />
+                        <rect x="3" y="12" width="3" height="3" fill="currentColor" />
+                        <rect x="10" y="10" width="3" height="3" fill="currentColor" />
+                        <rect x="15" y="10" width="3" height="3" fill="currentColor" />
+                        <rect x="10" y="15" width="8" height="3" fill="currentColor" />
+                    </svg>
+                    QR Pay
+                </button>
+                <button class="pay-btn hold-btn" onclick="holdOrder()">Hold</button>
+                <button class="pay-btn void-btn" onclick="voidOrder()">Void Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODIFIER MODAL -->
+    <div class="modal-overlay" id="modModal">
+        <div class="mod-modal">
+            <div class="mod-header">
+                <div>
+                    <div class="mod-title" id="modTitle"></div>
+                    <div style="font-size:12px;color:var(--muted);margin-top:3px;font-family:var(--font);font-weight:600"
+                        id="modCals"></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px">
+                    <div class="mod-price" id="modPrice"></div>
+                    <div class="mod-close" onclick="closeModal()">×</div>
+                </div>
+            </div>
+            <div id="modSections"></div>
+            <div class="mod-qty-row">
+                <div class="mod-qty-btn" onclick="modQty(-1)">−</div>
+                <div class="mod-qty-num" id="modQtyNum">1</div>
+                <div class="mod-qty-btn" onclick="modQty(1)">+</div>
+            </div>
+            <div class="mod-section">
+                <div class="mod-section-title">Special Instructions</div>
+                <textarea class="mod-notes-input" id="modNotes"
+                    placeholder="E.g. No pickles, extra sauce, well done..."></textarea>
+            </div>
+            <button class="mod-add-btn" id="modAddBtn" onclick="confirmAddItem()">Add to Order</button>
+        </div>
+    </div>
+
+    <!-- NUMPAD -->
+    <div class="numpad-overlay" id="numpadOverlay">
+        <div class="numpad-box">
+            <div class="numpad-title" id="numpadTitle">Cash Payment</div>
+            <div class="pay-method-tabs">
+                <div class="pm-tab active" onclick="switchPayMode('cash',this)">Cash</div>
+                <div class="pm-tab" onclick="switchPayMode('card',this)">Card</div>
+                <div class="pm-tab" onclick="switchPayMode('qr',this)">QR Pay</div>
+            </div>
+            <div class="numpad-amount" id="numpadAmt">฿0.00</div>
+            <div class="numpad-grid">
+                <button class="np-btn" onclick="npPress('7')">7</button>
+                <button class="np-btn" onclick="npPress('8')">8</button>
+                <button class="np-btn" onclick="npPress('9')">9</button>
+                <button class="np-btn" onclick="npPress('4')">4</button>
+                <button class="np-btn" onclick="npPress('5')">5</button>
+                <button class="np-btn" onclick="npPress('6')">6</button>
+                <button class="np-btn" onclick="npPress('1')">1</button>
+                <button class="np-btn" onclick="npPress('2')">2</button>
+                <button class="np-btn" onclick="npPress('3')">3</button>
+                <button class="np-btn special" onclick="npPress('00')">00</button>
+                <button class="np-btn" onclick="npPress('0')">0</button>
+                <button class="np-btn del-btn" onclick="npDel()">⌫</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px" id="quickAmts">
+            </div>
+            <div class="change-display" id="changeDisplay"></div>
+            <button class="np-confirm" onclick="confirmPayment()">Confirm Payment</button>
+            <button class="np-cancel" onclick="closeNumpad()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- KDS -->
+    <div class="kds-overlay" id="kdsOverlay">
+        <div class="kds-header">
+            <div class="kds-title">Kitchen Display System</div>
+            <div style="display:flex;align-items:center;gap:12px">
+                <div style="font-size:13px;color:var(--muted);font-family:var(--font);font-weight:600" id="kdsStats">
+                </div>
+                <button class="kds-close" onclick="closeKDS()">Close</button>
+            </div>
+        </div>
+        <div class="kds-body" id="kdsBody"></div>
+    </div>
+
+    <!-- RECEIPT -->
+    <div class="receipt-overlay" id="receiptOverlay">
+        <div class="receipt-box">
+            <div class="receipt-logo">M</div>
+            <div class="receipt-title">McDonald's</div>
+            <div class="receipt-sub" id="receiptSub"></div>
+            <div class="receipt-div"></div>
+            <div id="receiptItems"></div>
+            <div class="receipt-div"></div>
+            <div id="receiptTotals"></div>
+            <div class="receipt-div"></div>
+            <div class="receipt-footer">Thank you for dining with us!<br>Please come again soon.<br><br>Survey:
+                mcdvoice.com<br>Code: <span id="receiptCode"></span></div>
+            <button class="receipt-close" onclick="closeReceipt()">Close Receipt</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const MENU = {
+            "Burgers": [
+                { id: "bm", name: "Big Mac", price: 159, cal: 563, emoji: "🍔", badge: "pop", mods: { sauce: ["Mac Sauce", "No Sauce", "Extra Sauce"], extras: ["Add Bacon +20", "Add Egg +15", "Extra Cheese +10", "Double Patty +40"] } },
+                { id: "qp", name: "Quarter Pounder", price: 149, cal: 520, emoji: "🍔", badge: null, mods: { sauce: ["Mustard Ketchup", "No Sauce", "Extra Sauce"], extras: ["Add Bacon +20", "Extra Cheese +10"] } },
+                { id: "mcd", name: "McDouble", price: 89, cal: 390, emoji: "🍔", badge: null, mods: { extras: ["Extra Cheese +10", "Add Bacon +20"] } },
+                { id: "cb", name: "Cheeseburger", price: 59, cal: 305, emoji: "🍔", badge: null },
+                { id: "dcb", name: "Double Cheeseburger", price: 79, cal: 450, emoji: "🍔", badge: null },
+                { id: "mcs", name: "McSpicy", price: 139, cal: 490, emoji: "🌶️", badge: "hot", mods: { spice: ["Regular", "Extra Spicy", "Mild"], extras: ["Add Cheese +10", "Extra Sauce +5"] } },
+                { id: "fof", name: "Fillet-O-Fish", price: 99, cal: 390, emoji: "🐟", badge: null, mods: { extras: ["Extra Tartar +5", "Add Cheese +10"] } },
+                { id: "mcv", name: "McVeggie", price: 89, cal: 330, emoji: "🥬", badge: "new" },
+                { id: "gmc", name: "Grand McExtreme", price: 179, cal: 620, emoji: "🍔", badge: "new", mods: { extras: ["Double Patty +40", "Add Bacon +20", "Extra Cheese +10"] } },
+                { id: "bbc", name: "BBQ Bacon Burger", price: 169, cal: 580, emoji: "🍔", badge: "promo" },
+            ],
+            "Chicken": [
+                { id: "mcc", name: "McChicken", price: 99, cal: 400, emoji: "🍗", badge: null },
+                { id: "ng6", name: "McNuggets 6pc", price: 89, cal: 270, emoji: "🍗", badge: "pop", mods: { sauce: ["Sweet Chilli", "BBQ", "Honey Mustard", "Ketchup", "Ranch"] } },
+                { id: "ng9", name: "McNuggets 9pc", price: 129, cal: 400, emoji: "🍗", mods: { sauce: ["Sweet Chilli", "BBQ", "Honey Mustard", "Ketchup", "Ranch"] } },
+                { id: "ng20", name: "McNuggets 20pc", price: 219, cal: 890, emoji: "🍗", badge: "value", mods: { sauce: ["Sweet Chilli", "BBQ", "Honey Mustard", "Ketchup", "Ranch"] } },
+                { id: "ccp", name: "Crispy Chicken", price: 119, cal: 440, emoji: "🍗" },
+                { id: "cwr", name: "Chicken Wrap", price: 109, cal: 360, emoji: "🌯", mods: { extras: ["Add Avocado +15", "Extra Sauce +5"] } },
+                { id: "sps", name: "Spicy Strips 3pc", price: 109, cal: 350, emoji: "🍗", badge: "hot" },
+            ],
+            "Meals": [
+                { id: "bmmeal", name: "Big Mac Meal", price: 219, cal: 920, emoji: "🍱", badge: "value", mods: { drink: ["Coke", "Sprite", "Fanta Orange", "Water"], size: ["Medium", "Large +20"] } },
+                { id: "mccmeal", name: "McChicken Meal", price: 169, cal: 750, emoji: "🍱", badge: "value", mods: { drink: ["Coke", "Sprite", "Fanta Orange", "Water"], size: ["Medium", "Large +20"] } },
+                { id: "mcsmeal", name: "McSpicy Meal", price: 199, cal: 850, emoji: "🍱", badge: "value", mods: { drink: ["Coke", "Sprite", "Fanta Orange", "Water"], size: ["Medium", "Large +20"] } },
+                { id: "ngmeal", name: "McNuggets 6pc Meal", price: 149, cal: 700, emoji: "🍱", badge: "value", mods: { drink: ["Coke", "Sprite", "Fanta Orange", "Water"], sauce: ["Sweet Chilli", "BBQ", "Honey Mustard"], size: ["Medium", "Large +20"] } },
+                { id: "happy", name: "Happy Meal", price: 119, cal: 480, emoji: "🎉", badge: "new", mods: { main: ["Hamburger", "McNuggets 4pc", "McChicken"], drink: ["Coke Kids", "Apple Juice", "Milk"], toy: ["Car", "Doll", "Puzzle"] } },
+                { id: "mcdmeal", name: "McDouble Meal", price: 149, cal: 800, emoji: "🍱", badge: "value", mods: { drink: ["Coke", "Sprite", "Water"], size: ["Medium", "Large +20"] } },
+            ],
+            "Sides": [
+                { id: "fsm", name: "Fries Small", price: 39, cal: 230, emoji: "🍟" },
+                { id: "fmd", name: "Fries Medium", price: 49, cal: 320, emoji: "🍟", badge: "pop" },
+                { id: "flg", name: "Fries Large", price: 59, cal: 490, emoji: "🍟" },
+                { id: "hb", name: "Hash Brown", price: 29, cal: 150, emoji: "🥔" },
+                { id: "sal", name: "Side Salad", price: 49, cal: 15, emoji: "🥗", mods: { dressing: ["Ranch", "Caesar", "Vinaigrette", "No Dressing"] } },
+                { id: "ap", name: "Apple Slices", price: 39, cal: 15, emoji: "🍎" },
+                { id: "corn", name: "Sweet Corn Cup", price: 35, cal: 90, emoji: "🌽" },
+            ],
+            "Drinks": [
+                { id: "cokesm", name: "Coke Small", price: 29, cal: 150, emoji: "🥤" },
+                { id: "cokemd", name: "Coke Medium", price: 39, cal: 200, emoji: "🥤" },
+                { id: "cokelg", name: "Coke Large", price: 49, cal: 290, emoji: "🥤", badge: "pop" },
+                { id: "sprite", name: "Sprite", price: 39, cal: 160, emoji: "🥤" },
+                { id: "fanta", name: "Fanta Orange", price: 39, cal: 180, emoji: "🟠" },
+                { id: "oj", name: "Orange Juice", price: 49, cal: 140, emoji: "🍊" },
+                { id: "water", name: "Mineral Water", price: 25, cal: 0, emoji: "💧" },
+                { id: "mcc_cof", name: "McCafé Coffee", price: 59, cal: 5, emoji: "☕", badge: "pop", mods: { type: ["Americano", "Flat White", "Cappuccino", "Espresso"], milk: ["Full Fat", "Skim", "Oat +10", "Soy +10"], sugar: ["No Sugar", "1 Sugar", "2 Sugar"] } },
+                { id: "latte", name: "Latte", price: 69, cal: 120, emoji: "☕", mods: { size: ["Regular", "Large +15"], milk: ["Full Fat", "Skim", "Oat +10", "Soy +10"] } },
+                { id: "frapp", name: "Frappe", price: 79, cal: 380, emoji: "🧋", badge: "new", mods: { flavor: ["Caramel", "Mocha", "Vanilla", "Strawberry"], extra: ["Add Cream +10", "Extra Shot +15"] } },
+                { id: "shake", name: "Milkshake", price: 59, cal: 490, emoji: "🥛", mods: { flavor: ["Chocolate", "Vanilla", "Strawberry", "Banana"] } },
+                { id: "mctea", name: "Iced Tea", price: 35, cal: 70, emoji: "🍵" },
+            ],
+            "Desserts": [
+                { id: "mcflu", name: "McFlurry", price: 59, cal: 340, emoji: "🍦", badge: "pop", mods: { flavor: ["Oreo", "M&M's", "Caramel", "Strawberry"] } },
+                { id: "sund", name: "Sundae", price: 29, cal: 220, emoji: "🍨", mods: { topping: ["Hot Fudge", "Strawberry", "Caramel"] } },
+                { id: "appie", name: "Apple Pie", price: 39, cal: 250, emoji: "🥧" },
+                { id: "cone", name: "Soft Serve Cone", price: 19, cal: 170, emoji: "🍦" },
+                { id: "donut", name: "Donut", price: 29, cal: 310, emoji: "🍩" },
+                { id: "muffin", name: "Muffin", price: 39, cal: 350, emoji: "🧁", mods: { flavor: ["Blueberry", "Chocolate", "Banana"] } },
+                { id: "brownie", name: "Brownie", price: 35, cal: 280, emoji: "🍫", badge: "new" },
+            ],
+            "Breakfast": [
+                { id: "emm", name: "Egg McMuffin", price: 79, cal: 300, emoji: "🥚", badge: "am" },
+                { id: "ssmm", name: "Sausage McMuffin", price: 89, cal: 400, emoji: "🥓", badge: "am" },
+                { id: "ssmmeg", name: "Sausage McMuffin w/ Egg", price: 99, cal: 480, emoji: "🥚" },
+                { id: "bigbf", name: "Big Breakfast", price: 149, cal: 710, emoji: "🍳", badge: "am" },
+                { id: "pnk", name: "Hotcakes", price: 79, cal: 440, emoji: "🥞" },
+                { id: "hcbut", name: "Hotcakes w/ Sausage", price: 99, cal: 600, emoji: "🥞" },
+                { id: "mcmuff", name: "McGriddles", price: 89, cal: 400, emoji: "🧇", badge: "new" },
+            ],
+        };
+
+        const PROMOS = {
+            "MC10": { label: "10% Off", discount: .10, type: "pct" },
+            "MC20": { label: "20% Off", discount: .20, type: "pct" },
+            "STAFF": { label: "Staff 30% Off", discount: .30, type: "pct" },
+            "BDAY": { label: "Birthday 50% Off", discount: .50, type: "pct" },
+            "MCFREE": { label: "฿50 Off", discount: 50, type: "flat" },
+            "HAPPY": { label: "Happy Hour 15% Off", discount: .15, type: "pct" },
+        };
+
+        let cart = [], orderNum = 1, orderType = 0, heldOrders = [], kdsOrders = [], lastReceipt = null, activeDiscount = null;
+        let npValue = "", npMode = "cash";
+        let modItem = null, modSelections = {}, modQtyVal = 1, modBasePrice = 0;
+        const orderTypes = ["Dine In", "To Go", "Drive Thru"];
+        const orderTypeTags = ["DINE IN", "TO GO", "DRIVE THRU"];
+        const orderTypeClasses = ["tag-dine", "tag-take", "tag-drive"];
+
+        // Clock
+        function updateClock() {
+            const n = new Date();
+            document.getElementById("clock").textContent = n.toLocaleTimeString("en-GB");
+            const h = n.getHours();
+            const shift = h < 11 ? "Breakfast Shift" : h < 15 ? "Lunch Rush" : h < 18 ? "Afternoon Shift" : "Evening Shift";
+            document.getElementById("shiftInfo").textContent = shift + " · " + n.toLocaleDateString("en-GB", { weekday: "short", month: "short", day: "numeric" });
+        }
+        setInterval(updateClock, 1000); updateClock();
+
+        // Categories
+        function buildCatBar() {
+            const bar = document.getElementById("catBar");
+            bar.innerHTML = "";
+            Object.keys(MENU).forEach(cat => {
+                const b = document.createElement("div");
+                b.className = "cat-pill" + (cat === activeCat ? " active" : "");
+                b.textContent = cat;
+                b.onclick = () => { activeCat = cat; buildCatBar(); renderItems(); document.getElementById("searchInput").value = ""; };
+                bar.appendChild(b);
+            });
+        }
+        let activeCat = "Burgers";
+
+        function getBadge(badge) {
+            if (!badge) return "";
+            const m = { pop: ["pop", "Best Seller"], hot: ["hot", "Spicy"], new: ["new", "New"], value: ["value", "Value"], promo: ["promo", "Promo"], am: ["hot", "AM"] };
+            const [c, l] = m[badge] || ["new", badge];
+            return `<span class="item-badge badge-${c}">${l}</span>`;
+        }
+
+        function renderItems() {
+            const q = document.getElementById("searchInput").value.toLowerCase().trim();
+            const items = q ? Object.values(MENU).flat().filter(i => i.name.toLowerCase().includes(q)) : MENU[activeCat];
+            const grid = document.getElementById("itemsGrid");
+            grid.innerHTML = "";
+            items.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "item-card item-pop";
+                card.innerHTML = `<div class="item-img">${item.emoji}</div><div class="item-info"><div class="item-name">${item.name}</div><div class="item-cal">${item.cal} cal</div></div><div class="item-bottom"><div class="item-price">฿${item.price}</div>${getBadge(item.badge)}</div><div class="add-ring">+</div>`;
+                card.onclick = () => openMod(item);
+                grid.appendChild(card);
+            });
+        }
+
+        // Modifier modal
+        function openMod(item) {
+            modItem = item; modSelections = {}; modQtyVal = 1; modBasePrice = item.price;
+            document.getElementById("modTitle").textContent = item.name;
+            document.getElementById("modCals").textContent = item.cal + " cal";
+            document.getElementById("modNotes").value = "";
+            document.getElementById("modQtyNum").textContent = 1;
+            const secs = document.getElementById("modSections");
+            secs.innerHTML = "";
+            if (item.mods) {
+                Object.entries(item.mods).forEach(([key, opts]) => {
+                    const div = document.createElement("div");
+                    div.className = "mod-section";
+                    div.innerHTML = `<div class="mod-section-title">${key.charAt(0).toUpperCase() + key.slice(1)}</div><div class="mod-options" id="modOpts_${key}"></div>`;
+                    secs.appendChild(div);
+                    const cont = document.getElementById("modOpts_" + key);
+                    opts.forEach((opt, i) => {
+                        const ex = parseExtra(opt);
+                        const btn = document.createElement("div");
+                        btn.className = "mod-opt" + (i === 0 ? " selected" : "");
+                        btn.dataset.key = key; btn.dataset.val = opt;
+                        btn.innerHTML = `<span class="mod-opt-name">${opt.replace(/\s?\+\d+/, "")}</span>${ex > 0 ? `<span class="mod-opt-price">+฿${ex}</span>` : ""}`;
+                        btn.onclick = () => selectMod(btn, key, opt, ex);
+                        if (i === 0) modSelections[key] = { val: opt, extra: ex };
+                        cont.appendChild(btn);
+                    });
+                });
+            }
+            updateModPrice();
+            document.getElementById("modModal").classList.add("open");
+        }
+        function parseExtra(opt) { const m = opt.match(/\+(\d+)/); return m ? parseInt(m[1]) : 0; }
+        function selectMod(btn, key, val, extra) {
+            document.querySelectorAll(`[data-key="${key}"]`).forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            modSelections[key] = { val, extra };
+            updateModPrice();
+        }
+        function modQty(d) {
+            modQtyVal = Math.max(1, modQtyVal + d);
+            document.getElementById("modQtyNum").textContent = modQtyVal;
+            updateModPrice();
+        }
+        function updateModPrice() {
+            const ex = Object.values(modSelections).reduce((s, v) => s + (v.extra || 0), 0);
+            const tot = (modBasePrice + ex) * modQtyVal;
+            document.getElementById("modPrice").textContent = `฿${modBasePrice + ex}`;
+            document.getElementById("modAddBtn").textContent = `Add ${modQtyVal > 1 ? modQtyVal + "× " : ""}to Order — ฿${tot}`;
+        }
+        function closeModal() { document.getElementById("modModal").classList.remove("open"); modItem = null; }
+        function confirmAddItem() {
+            if (!modItem) return;
+            const ex = Object.values(modSelections).reduce((s, v) => s + (v.extra || 0), 0);
+            const finalPrice = modItem.price + ex;
+            const mods = Object.entries(modSelections).map(([, v]) => v.val.replace(/\s?\+\d+/, "")).filter(Boolean);
+            const note = document.getElementById("modNotes").value.trim();
+            const modsStr = mods.join(", ");
+            const existing = cart.find(c => c.id === modItem.id && c.mods === modsStr && c.note === note && c.price === finalPrice);
+            if (existing) existing.qty += modQtyVal;
+            else cart.push({ id: modItem.id, name: modItem.name, emoji: modItem.emoji, price: finalPrice, qty: modQtyVal, mods: modsStr, note, lineId: Date.now() });
+            closeModal(); renderOrder();
+            showToast(`Added ${modQtyVal > 1 ? modQtyVal + "× " : ""}${modItem.name}`, "success");
+        }
+
+        function quickAdd(name) {
+            const item = Object.values(MENU).flat().find(i => i.name.toLowerCase().includes(name.toLowerCase()));
+            if (!item) return;
+            if (item.mods) { openMod(item); return; }
+            const ex = cart.find(c => c.id === item.id && !c.mods && !c.note);
+            if (ex) ex.qty++;
+            else cart.push({ id: item.id, name: item.name, emoji: item.emoji, price: item.price, qty: 1, mods: "", note: "", lineId: Date.now() });
+            renderOrder(); showToast(`Added ${item.name}`, "success");
+        }
+
+        // Order render
+        function renderOrder() {
+            const list = document.getElementById("orderList");
+            const total = cart.reduce((s, i) => s + i.qty, 0);
+            document.getElementById("itemCountLabel").textContent = total + " item" + (total !== 1 ? "s" : "");
+            if (cart.length === 0) {
+                list.innerHTML = `<div class="empty-cart"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="10" y="16" width="28" height="26" rx="3"/><path d="M18 16V13a6 6 0 0112 0v3"/><path d="M20 28h8M24 24v8"/></svg><p>Empty — add items</p></div>`;
+                calcTotals(0); return;
+            }
+            list.innerHTML = cart.map((item, i) => `
+    <div class="order-item">
+      <div class="order-item-emoji">${item.emoji}</div>
+      <div class="order-item-info">
+        <div class="order-item-name">${item.name}</div>
+        ${item.mods ? `<div class="order-item-mods">${item.mods}</div>` : ""}
+        ${item.note ? `<div class="order-item-note">📝 ${item.note}</div>` : ""}
+      </div>
+      <div class="order-item-right">
+        <div class="order-item-price">฿${(item.price * item.qty).toFixed(0)}</div>
+        <div class="qty-row">
+          <div class="q-btn del" onclick="removeItem(${i})">×</div>
+          <div class="q-btn" onclick="changeQty(${i},-1)">−</div>
+          <div class="q-num">${item.qty}</div>
+          <div class="q-btn" onclick="changeQty(${i},1)">+</div>
+        </div>
+      </div>
+    </div>`).join("");
+            calcTotals(cart.reduce((s, i) => s + i.price * i.qty, 0));
+        }
+
+        function changeQty(i, d) { cart[i].qty += d; if (cart[i].qty <= 0) cart.splice(i, 1); renderOrder(); }
+        function removeItem(i) { const n = cart[i].name; cart.splice(i, 1); renderOrder(); showToast(`Removed ${n}`, "warning"); }
+
+        function calcTotals(sub) {
+            let disc = 0;
+            if (activeDiscount && sub > 0) {
+                disc = activeDiscount.type === "pct" ? sub * activeDiscount.discount : Math.min(activeDiscount.discount, sub);
+            }
+            const after = sub - disc, vat = after * .07, tot = after + vat;
+            document.getElementById("totSub").textContent = `฿${sub.toFixed(2)}`;
+            document.getElementById("totVat").textContent = `฿${vat.toFixed(2)}`;
+            document.getElementById("totTotal").textContent = `฿${tot.toFixed(2)}`;
+            const dr = document.getElementById("discRow");
+            if (disc > 0) { dr.style.display = "flex"; document.getElementById("discLabel").textContent = activeDiscount.label; document.getElementById("discAmt").textContent = `-฿${disc.toFixed(2)}`; }
+            else dr.style.display = "none";
+        }
+
+        function getTotal() {
+            const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            let disc = 0;
+            if (activeDiscount && sub > 0) disc = activeDiscount.type === "pct" ? sub * activeDiscount.discount : Math.min(activeDiscount.discount, sub);
+            return (sub - disc) * 1.07;
+        }
+
+        // Discount
+        function applyDiscount() {
+            const code = document.getElementById("discInput").value.trim().toUpperCase();
+            if (!code) { showToast("Enter a promo code", "error"); return; }
+            if (PROMOS[code]) {
+                activeDiscount = PROMOS[code];
+                document.getElementById("discApplied").style.display = "block";
+                document.getElementById("discApplied").textContent = "✓ " + activeDiscount.label + " applied!";
+                renderOrder(); showToast("Promo applied: " + activeDiscount.label, "success");
+            } else { showToast("Invalid promo code", "error"); document.getElementById("discInput").value = ""; }
+        }
+
+        // Order type
+        function setOrderType(i) {
+            orderType = i;
+            document.querySelectorAll("[id^=typeBtn]").forEach((b, j) => b.classList.toggle("active", j === i));
+            const tag = document.getElementById("orderTypeTag");
+            tag.textContent = orderTypeTags[i]; tag.className = "order-tag " + orderTypeClasses[i];
+            showToast("Type: " + orderTypes[i]);
+        }
+
+        // Hold/Recall/Void
+        function holdOrder() {
+            if (cart.length === 0) { showToast("Nothing to hold", "error"); return; }
+            heldOrders.push({ cart: [...cart], orderNum, orderType, time: new Date() });
+            cart = []; activeDiscount = null; document.getElementById("discApplied").style.display = "none"; document.getElementById("discInput").value = "";
+            orderNum++; document.getElementById("orderNumBadge").textContent = "#" + String(orderNum).padStart(3, "0");
+            const b = document.getElementById("heldBadge"); b.style.display = "flex"; b.textContent = heldOrders.length;
+            renderOrder(); showToast("Order held", "warning");
+        }
+        function recallOrder() {
+            if (heldOrders.length === 0) { showToast("No held orders", "error"); return; }
+            if (cart.length > 0) holdOrder();
+            const o = heldOrders.pop();
+            cart = o.cart; orderNum = o.orderNum; setOrderType(o.orderType);
+            document.getElementById("orderNumBadge").textContent = "#" + String(orderNum).padStart(3, "0");
+            const b = document.getElementById("heldBadge");
+            if (heldOrders.length === 0) b.style.display = "none"; else b.textContent = heldOrders.length;
+            renderOrder(); showToast("Order recalled");
+        }
+        function voidOrder() {
+            if (cart.length === 0) { showToast("Nothing to void", "error"); return; }
+            cart = []; activeDiscount = null; document.getElementById("discApplied").style.display = "none"; document.getElementById("discInput").value = "";
+            orderNum++; document.getElementById("orderNumBadge").textContent = "#" + String(orderNum).padStart(3, "0");
+            renderOrder(); showToast("Order voided", "error");
+        }
+
+        // Numpad
+        function openNumpad(mode) {
+            if (cart.length === 0) { showToast("Add items first", "error"); return; }
+            npMode = mode; npValue = "";
+            document.getElementById("numpadAmt").textContent = "฿0.00";
+            document.getElementById("changeDisplay").textContent = "";
+            // set active tab
+            document.querySelectorAll(".pm-tab").forEach((t, i) => {
+                t.classList.toggle("active", ["cash", "card", "qr"][i] === mode);
+            });
+            // quick amounts for cash
+            const tot = getTotal();
+            const qa = document.getElementById("quickAmts");
+            const amts = [Math.ceil(tot / 50) * 50, Math.ceil(tot / 100) * 100, Math.ceil(tot / 500) * 500, 1000].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4);
+            qa.innerHTML = mode === "cash" ? amts.map(a => `<button class="np-btn" style="font-size:13px;height:36px;" onclick="setQuickAmt(${a})">฿${a}</button>`).join("") : "";
+            document.getElementById("numpadOverlay").classList.add("open");
+        }
+        function closeNumpad() { document.getElementById("numpadOverlay").classList.remove("open"); npValue = ""; }
+        function switchPayMode(mode, el) {
+            npMode = mode; npValue = "";
+            document.querySelectorAll(".pm-tab").forEach(t => t.classList.remove("active"));
+            el.classList.add("active");
+            document.getElementById("numpadAmt").textContent = "฿0.00";
+            document.getElementById("changeDisplay").textContent = "";
+            openNumpad(mode);
+        }
+        function npPress(v) {
+            if (npValue.length >= 8) return;
+            npValue += v;
+            const n = parseInt(npValue || "0") / 100;
+            document.getElementById("numpadAmt").textContent = `฿${n.toFixed(2)}`;
+            const tot = getTotal(), change = n - tot;
+            document.getElementById("changeDisplay").textContent = n > 0 && change >= 0 ? `Change: ฿${change.toFixed(2)}` : "";
+        }
+        function npDel() { npValue = npValue.slice(0, -1); const n = parseInt(npValue || "0") / 100; document.getElementById("numpadAmt").textContent = `฿${n.toFixed(2)}`; document.getElementById("changeDisplay").textContent = ""; }
+        function setQuickAmt(a) { npValue = String(a * 100); const n = a; document.getElementById("numpadAmt").textContent = `฿${n.toFixed(2)}`; const tot = getTotal(), change = n - tot; document.getElementById("changeDisplay").textContent = change >= 0 ? `Change: ฿${change.toFixed(2)}` : "Insufficient"; }
+        function confirmPayment() {
+            const tot = getTotal();
+            if (npMode === "cash" && npValue) { const n = parseInt(npValue) / 100; if (n < tot) { showToast("Insufficient amount", "error"); return; } }
+            processPayment(npMode, npValue ? parseInt(npValue) / 100 : tot);
+            closeNumpad();
+        }
+        function processPayment(mode, tendered) {
+            const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            let disc = 0;
+            if (activeDiscount && sub > 0) disc = activeDiscount.type === "pct" ? sub * activeDiscount.discount : Math.min(activeDiscount.discount, sub);
+            const after = sub - disc, vat = after * .07, tot = after + vat;
+            const ko = { orderNum, orderType: orderTypes[orderType], items: cart.map(i => ({ ...i })), time: Date.now(), elapsed: 0 };
+            kdsOrders.push(ko);
+            document.getElementById("kdsCount").textContent = kdsOrders.length;
+            startKdsTimer(ko);
+            lastReceipt = { orderNum, orderType: orderTypes[orderType], items: [...cart], sub, discAmt: disc, discount: activeDiscount, vat, tot, tendered, mode, change: mode === "cash" ? Math.max(0, tendered - tot) : 0, date: new Date() };
+            cart = []; activeDiscount = null;
+            document.getElementById("discApplied").style.display = "none"; document.getElementById("discInput").value = "";
+            const prev = orderNum; orderNum++;
+            document.getElementById("orderNumBadge").textContent = "#" + String(orderNum).padStart(3, "0");
+            renderOrder(); showToast(`Order #${String(prev).padStart(3, "0")} paid ✓`, "success");
+        }
+
+        // KDS
+        function startKdsTimer(order) {
+            const id = setInterval(() => {
+                order.elapsed = Math.floor((Date.now() - order.time) / 1000);
+                if (!kdsOrders.includes(order)) { clearInterval(id); return; }
+                const el = document.getElementById("kds_" + order.orderNum);
+                if (el) {
+                    const t = el.querySelector(".kds-timer");
+                    const m = Math.floor(order.elapsed / 60), s = order.elapsed % 60;
+                    t.textContent = `${m}:${String(s).padStart(2, "0")}`;
+                    t.className = "kds-timer " + (order.elapsed < 180 ? "ok" : order.elapsed < 360 ? "warn" : "late");
+                    if (order.elapsed >= 360) el.classList.add("urgent");
+                }
+            }, 1000);
+        }
+        function openKDS() {
+            const body = document.getElementById("kdsBody");
+            body.innerHTML = "";
+            if (kdsOrders.length === 0) {
+                body.innerHTML = `<div style="width:100%;text-align:center;padding:80px 0;color:var(--muted);font-family:var(--font);font-size:20px;font-weight:600;letter-spacing:1px;text-transform:uppercase;opacity:.5">All clear — no pending orders</div>`;
+            } else {
+                kdsOrders.forEach(o => {
+                    const card = document.createElement("div");
+                    card.className = "kds-card"; card.id = "kds_" + o.orderNum;
+                    card.innerHTML = `<div class="kds-card-head"><div><div class="kds-order-num">#${String(o.orderNum).padStart(3, "0")}</div><div class="kds-type">${o.orderType}</div></div><div class="kds-timer ok">0:00</div></div><div class="kds-items">${o.items.map(i => `<div class="kds-row"><span class="kds-row-qty">${i.qty}×</span><span>${i.name}${i.mods ? `<br><span style="font-size:11px;color:var(--muted)">${i.mods}</span>` : ""}${i.note ? `<br><span style="font-size:10px;color:var(--orange)">📝 ${i.note}</span>` : ""}</span></div>`).join("")}</div><button class="kds-bump" onclick="bumpKds(${o.orderNum})">BUMP — READY ✓</button>`;
+                    body.appendChild(card);
+                });
+            }
+            document.getElementById("kdsStats").textContent = `${kdsOrders.length} order${kdsOrders.length !== 1 ? "s" : ""} pending`;
+            document.getElementById("kdsOverlay").classList.add("open");
+        }
+        function bumpKds(num) {
+            kdsOrders = kdsOrders.filter(o => o.orderNum !== num);
+            document.getElementById("kdsCount").textContent = kdsOrders.length;
+            document.getElementById("kds_" + num)?.remove();
+            const body = document.getElementById("kdsBody");
+            if (kdsOrders.length === 0) body.innerHTML = `<div style="width:100%;text-align:center;padding:80px 0;color:var(--muted);font-family:var(--font);font-size:20px;font-weight:600;letter-spacing:1px;text-transform:uppercase;opacity:.5">All clear — no pending orders</div>`;
+            document.getElementById("kdsStats").textContent = `${kdsOrders.length} order${kdsOrders.length !== 1 ? "s" : ""} pending`;
+            showToast("Order bumped ✓", "success");
+        }
+        function closeKDS() { document.getElementById("kdsOverlay").classList.remove("open"); }
+
+        // Receipt
+        function openReceipt() {
+            if (!lastReceipt) { showToast("No receipt yet", "error"); return; }
+            const r = lastReceipt;
+            document.getElementById("receiptSub").textContent = `#${String(r.orderNum).padStart(3, "0")} · ${r.orderType} · ${r.date.toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}`;
+            document.getElementById("receiptCode").textContent = Math.random().toString(36).slice(2, 10).toUpperCase();
+            document.getElementById("receiptItems").innerHTML = r.items.map(i => `<div class="receipt-row"><span>${i.qty}× ${i.name}</span><span>฿${(i.price * i.qty).toFixed(2)}</span></div>${i.mods ? `<div class="receipt-row right">${i.mods}</div>` : ""}`).join("");
+            document.getElementById("receiptTotals").innerHTML = `<div class="receipt-row"><span>Subtotal</span><span>฿${r.sub.toFixed(2)}</span></div>${r.discAmt > 0 ? `<div class="receipt-row"><span>${r.discount?.label}</span><span>-฿${r.discAmt.toFixed(2)}</span></div>` : ""}<div class="receipt-row"><span>VAT (7%)</span><span>฿${r.vat.toFixed(2)}</span></div><div class="receipt-div"></div><div class="receipt-row big"><span>TOTAL</span><span>฿${r.tot.toFixed(2)}</span></div><div class="receipt-row"><span>${r.mode.toUpperCase()}</span><span>${r.mode === "cash" ? `฿${r.tendered.toFixed(2)}` : "Paid"}</span></div>${r.mode === "cash" && r.change > 0 ? `<div class="receipt-row big"><span>CHANGE</span><span>฿${r.change.toFixed(2)}</span></div>` : ""}`;
+            document.getElementById("receiptOverlay").classList.add("open");
+        }
+        function closeReceipt() { document.getElementById("receiptOverlay").classList.remove("open"); }
+
+        // Toast
+        let tTimer;
+        function showToast(msg, type = "") {
+            const t = document.getElementById("toast");
+            t.textContent = msg; t.className = "toast show " + (type || "");
+            clearTimeout(tTimer); tTimer = setTimeout(() => t.classList.remove("show"), 2200);
+        }
+
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape") { closeModal(); closeNumpad(); closeKDS(); closeReceipt(); }
+        });
+
+        buildCatBar(); renderItems();
+    </script>
+</body>
+
+</html>

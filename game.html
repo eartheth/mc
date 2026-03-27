@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>McStacker Challenge — McDonald's</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Speedee:wght@400;700&family=Anton&family=Nunito:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --gold: #FFC72C;
+            --red: #DA291C;
+            --dark: #27251F;
+            --light: #FFFBF0;
+            --cream: #FFF5D6;
+            --red2: #C8102E;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            overflow: hidden;
+            cursor: none;
+            touch-action: none;
+        }
+
+        /* CUSTOM CURSOR */
+        .cursor {
+            position: fixed;
+            width: 28px;
+            height: 28px;
+            background: var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease, background 0.2s;
+            mix-blend-mode: multiply;
+        }
+
+        .cursor-dot {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: var(--red);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: var(--red);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4rem;
+            height: 72px;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-logo {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--gold);
+            font-family: 'Anton', sans-serif;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-logo-dot {
+            width: 14px;
+            height: 14px;
+            background: var(--red);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 1.1rem;
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .nav-links a.active {
+            background: var(--gold);
+            color: var(--dark);
+        }
+
+        /* GAME CONTAINER */
+        #game-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            background: linear-gradient(180deg, #A5D6A7 0%, #E8F5E9 100%);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #game-canvas {
+            background: white;
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            max-width: 95vw;
+            max-height: 80vh;
+            border: 8px solid var(--gold);
+        }
+
+        .game-ui {
+            position: absolute;
+            top: 100px;
+            left: 2rem;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-left: 8px solid var(--red);
+            min-width: 220px;
+        }
+
+        .game-title {
+            font-family: 'Anton', sans-serif;
+            font-size: 2.5rem;
+            color: var(--red);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .ui-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-weight: 900;
+            font-size: 1.2rem;
+        }
+
+        .lives-box {
+            font-size: 1.5rem;
+            color: var(--red);
+        }
+
+        #fever-bar-container {
+            width: 100%;
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        #fever-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--gold);
+            transition: width 0.3s;
+        }
+
+        #fever-active {
+            position: absolute;
+            top: -20px;
+            right: 0;
+            background: var(--gold);
+            color: var(--dark);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            display: none;
+            animation: blink 0.5s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        #instructions {
+            position: absolute;
+            bottom: 2rem;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            backdrop-filter: blur(5px);
+        }
+
+        #start-screen {
+            position: absolute;
+            inset: 0;
+            background: rgba(43, 37, 31, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .start-btn {
+            background: var(--gold);
+            color: var(--dark);
+            border: none;
+            padding: 1.2rem 3rem;
+            border-radius: 50px;
+            font-size: 1.8rem;
+            font-weight: 900;
+            font-family: 'Anton', sans-serif;
+            cursor: none;
+            margin-top: 2rem;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 10px 30px rgba(255, 199, 44, 0.4);
+        }
+
+        .start-btn:hover {
+            transform: scale(1.1) rotate(-1deg);
+            background: white;
+        }
+
+        #game-over {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(218, 41, 28, 0.95);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            color: white;
+            text-align: center;
+        }
+
+        .final-score {
+            font-size: 5rem;
+            font-family: 'Anton', sans-serif;
+            margin-bottom: 2rem;
+        }
+
+        .cloud {
+            position: absolute;
+            opacity: 0.6;
+            pointer-events: none;
+            font-size: 4rem;
+            animation: cloudMove linear infinite;
+        }
+
+        @keyframes cloudMove {
+            from { transform: translateX(-100px); }
+            to { transform: translateX(100vw); }
+        }
+
+        #active-powerup {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gold);
+            color: var(--dark);
+            padding: 10px 30px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 1.5rem;
+            display: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 50;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <nav>
+        <a href="index.html" class="nav-logo">M<span class="nav-logo-dot"></span></a>
+        <ul class="nav-links">
+            <li><a href="index.html">🏠 Home</a></li>
+            <li><a href="menu.html">🍔 Menu</a></li>
+            <li><a href="deals.html">🔥 Deals</a></li>
+            <li><a href="game.html" class="active">🎮 Game</a></li>
+            <li><a href="about.html">📖 Our Story</a></li>
+            <li style="position:relative">
+                <a href="order.html" id="navCartBtn">🛒 Order Now</a>
+            </li>
+        </ul>
+    </nav>
+
+    <div id="game-container">
+        <div id="active-powerup">MAGNET ACTIVE! 🧲</div>
+
+        <div class="game-ui">
+            <h2 class="game-title">McStacker</h2>
+            <div class="ui-row">
+                <span>Score:</span>
+                <span id="score" class="score-val">0</span>
+            </div>
+            <div class="ui-row">
+                <span>Lives:</span>
+                <span id="lives" class="lives-box">🍔🍔🍔</span>
+            </div>
+            <div style="position:relative">
+                <div id="fever-active">FEVER MODE! 🔥</div>
+                <div style="font-size:0.8rem; margin-top:5px">FEVER METER</div>
+                <div id="fever-bar-container">
+                    <div id="fever-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <canvas id="game-canvas"></canvas>
+
+        <div id="instructions">Catch ingredients! Watch out for the 💥 burnt stuff!</div>
+
+        <div id="start-screen">
+            <h1 style="font-family:'Anton', sans-serif; font-size:6rem; color:var(--gold); line-height:1">THE MCSTACKER<br>CHALLENGE</h1>
+            <p style="font-size:1.5rem; margin-top:1rem; opacity:0.8">Build the ultimate McDonald's meal!</p>
+            <div style="margin-top:20px; background:rgba(255,255,255,0.1); padding:20px; border-radius:20px">
+                <p>⭐ Collect Power-ups:</p>
+                <div style="display:flex; gap:20px; justify-content:center; margin-top:10px; font-size:1.5rem">
+                    <span>🧲 Magnet</span>
+                    <span>🐌 Slow-Mo</span>
+                    <span>⭐ Bonus</span>
+                </div>
+            </div>
+            <button class="start-btn" id="start-btn">START COOKIN'</button>
+        </div>
+
+        <div id="game-over">
+            <h1 style="font-family:'Anton', sans-serif; font-size:4rem;">GAME OVER!</h1>
+            <div class="final-score" id="final-score">0</div>
+            <button class="start-btn" onclick="location.reload()">TRY AGAIN</button>
+            <a href="menu.html" style="color:white; margin-top: 2rem; font-weight: 700;">Back to Menu</a>
+        </div>
+    </div>
+
+    <script>
+        const cursor = document.getElementById('cursor');
+        const dot = document.getElementById('cursorDot');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            dot.style.left = e.clientX + 'px';
+            dot.style.top = e.clientY + 'px';
+        });
+
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const livesEl = document.getElementById('lives');
+        const feverBar = document.getElementById('fever-bar');
+        const feverLabel = document.getElementById('fever-active');
+        const powerupLabel = document.getElementById('active-powerup');
+        const startScreen = document.getElementById('start-screen');
+        const gameOverScreen = document.getElementById('game-over');
+        const finalScoreEl = document.getElementById('final-score');
+        const startBtn = document.getElementById('start-btn');
+
+        canvas.width = 600;
+        canvas.height = 700;
+
+        let score = 0;
+        let lives = 3;
+        let gameActive = false;
+        let trayX = canvas.width / 2;
+        let items = [];
+        let particles = [];
+        let feverMeter = 0;
+        let feverMode = false;
+        let activePowerup = null;
+        let gameSpeed = 1;
+
+        const GOOD_ITEMS = [
+            { emoji: '🍔', points: 15 },
+            { emoji: '🍟', points: 10 },
+            { emoji: '🥤', points: 10 },
+            { emoji: '🍦', points: 20 },
+            { emoji: '🍗', points: 12 },
+            { emoji: '🥬', points: 5 },
+            { emoji: '🥧', points: 25 }
+        ];
+
+        const POWERUPS = [
+            { emoji: '🧲', type: 'magnet', label: 'MAGNET! 🧲' },
+            { emoji: '🐌', type: 'slowmo', label: 'SLOW-MO! 🐌' },
+            { emoji: '⭐', type: 'bonus', label: 'BONUS! ⭐' }
+        ];
+
+        class Item {
+            constructor(isFever = false, isPowerup = false) {
+                this.x = Math.random() * (canvas.width - 50) + 25;
+                this.y = -50;
+                this.speed = (3 + Math.random() * 4) * gameSpeed * (isFever ? 1.5 : 1);
+                
+                if (isPowerup) {
+                    const p = POWERUPS[Math.floor(Math.random() * POWERUPS.length)];
+                    this.emoji = p.emoji;
+                    this.type = 'powerup';
+                    this.powerType = p.type;
+                    this.label = p.label;
+                    this.points = 0;
+                } else if (Math.random() < 0.15 && !isFever) {
+                    this.emoji = '💥';
+                    this.type = 'bad';
+                    this.points = -30;
+                } else {
+                    const g = GOOD_ITEMS[Math.floor(Math.random() * GOOD_ITEMS.length)];
+                    this.emoji = g.emoji;
+                    this.type = 'good';
+                    this.points = g.points;
+                }
+                
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotSpeed = (Math.random() - 0.5) * 0.1;
+                this.size = this.type === 'powerup' ? 50 : 40 + Math.random() * 10;
+            }
+
+            update() {
+                if (activePowerup === 'magnet' && this.type !== 'bad') {
+                    const dx = trayX - this.x;
+                    this.x += dx * 0.05;
+                }
+                this.y += this.speed * (activePowerup === 'slowmo' ? 0.3 : 1);
+                this.rotation += this.rotSpeed;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                if (this.type === 'powerup') {
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = 'gold';
+                }
+                ctx.font = `${this.size}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(this.emoji, 0, 0);
+                ctx.restore();
+            }
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.vX = (Math.random() - 0.5) * 10;
+                this.vY = (Math.random() - 0.5) * 10;
+                this.size = Math.random() * 5 + 2;
+                this.color = color;
+                this.life = 1.0;
+            }
+            update() {
+                this.x += this.vX;
+                this.y += this.vY;
+                this.life -= 0.03;
+            }
+            draw() {
+                ctx.globalAlpha = this.life;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function createParticles(x, y, type) {
+            let colors = ['#FFC72C', '#DA291C', '#FFFFFF'];
+            if (type === 'bad') colors = ['#333', '#000', '#f00'];
+            if (type === 'powerup') colors = ['#0ff', '#fff', '#gold'];
+            
+            const count = type === 'powerup' ? 30 : 15;
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y, colors[Math.floor(Math.random() * colors.length)]));
+            }
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            trayX = e.clientX - rect.left;
+            if (trayX < 50) trayX = 50;
+            if (trayX > canvas.width - 50) trayX = canvas.width - 50;
+        });
+
+        function applyPowerup(type, label) {
+            activePowerup = type;
+            powerupLabel.textContent = label;
+            powerupLabel.style.display = 'block';
+            
+            if (type === 'bonus') {
+                score += 200;
+                createParticles(trayX, canvas.height - 100, 'powerup');
+                setTimeout(() => {
+                    activePowerup = null;
+                    powerupLabel.style.display = 'none';
+                }, 1000);
+            } else {
+                setTimeout(() => {
+                    if (activePowerup === type) {
+                        activePowerup = null;
+                        powerupLabel.style.display = 'none';
+                    }
+                }, 6000);
+            }
+        }
+
+        function triggerFever() {
+            feverMode = true;
+            feverLabel.style.display = 'block';
+            gameSpeed += 0.2;
+            setTimeout(() => {
+                feverMode = false;
+                feverLabel.style.display = 'none';
+                feverMeter = 0;
+                feverBar.style.width = '0%';
+            }, 8000);
+        }
+
+        function updateUI() {
+            scoreEl.textContent = score;
+            livesEl.textContent = '🍔'.repeat(lives);
+            if (!feverMode) {
+                feverBar.style.width = `${feverMeter}%`;
+            }
+        }
+
+        function gameLoop() {
+            if (!gameActive) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Tray
+            ctx.font = '70px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🧺', trayX, canvas.height - 60);
+
+            // Spawning
+            let spawnRate = feverMode ? 0.15 : (0.03 + (score / 10000));
+            if (Math.random() < spawnRate) {
+                items.push(new Item(feverMode));
+            }
+            if (Math.random() < 0.003) {
+                items.push(new Item(false, true));
+            }
+
+            for (let i = items.length - 1; i >= 0; i--) {
+                const item = items[i];
+                item.update();
+                item.draw();
+
+                const dist = Math.hypot(item.x - trayX, item.y - (canvas.height - 60));
+                if (dist < 55) {
+                    if (item.type === 'powerup') {
+                        applyPowerup(item.powerType, item.label);
+                        createParticles(item.x, item.y, 'powerup');
+                    } else if (item.type === 'bad') {
+                        lives--;
+                        score = Math.max(0, score - 50);
+                        feverMeter = 0;
+                        createParticles(item.x, item.y, 'bad');
+                        if (lives <= 0) gameOver();
+                    } else {
+                        score += item.points;
+                        if (!feverMode) {
+                            feverMeter += 5;
+                            if (feverMeter >= 100) triggerFever();
+                        }
+                        createParticles(item.x, item.y, 'good');
+                    }
+                    items.splice(i, 1);
+                    updateUI();
+                    continue;
+                }
+
+                if (item.y > canvas.height + 50) {
+                    if (item.type === 'good' && !feverMode) {
+                        feverMeter = Math.max(0, feverMeter - 2);
+                    }
+                    items.splice(i, 1);
+                    updateUI();
+                }
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].life <= 0) particles.splice(i, 1);
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function gameOver() {
+            gameActive = false;
+            gameOverScreen.style.display = 'flex';
+            finalScoreEl.textContent = score;
+        }
+
+        startBtn.onclick = () => {
+            startScreen.style.display = 'none';
+            gameActive = true;
+            score = 0;
+            lives = 3;
+            items = [];
+            feverMeter = 0;
+            feverMode = false;
+            gameSpeed = 1;
+            updateUI();
+            gameLoop();
+        };
+
+        // Clouds for background
+        function createClouds() {
+            for(let i=0; i<5; i++) {
+                const cloud = document.createElement('div');
+                cloud.className = 'cloud';
+                cloud.textContent = '☁️';
+                cloud.style.top = (10 + Math.random() * 30) + '%';
+                cloud.style.animationDuration = (15 + Math.random() * 15) + 's';
+                cloud.style.animationDelay = (Math.random() * -30) + 's';
+                document.getElementById('game-container').appendChild(cloud);
+            }
+        }
+        createClouds();
+
+        // Cart Sync
+        function renderCart() {
+            const cart = JSON.parse(localStorage.getItem('mc_cart') || '[]');
+            const badge = document.getElementById('navCartBadge');
+            if (badge) {
+                if (cart.length > 0) {
+                    badge.textContent = cart.length;
+                    badge.style.display = 'flex';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+        }
+        renderCart();
+        window.addEventListener('storage', renderCart);
+    </script>
+</body>
+</html>
